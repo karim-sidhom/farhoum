@@ -442,7 +442,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <button id="lang">العربية</button>
 </div>
 <div id="out" role="status" aria-live="polite"></div>
-<nav id="numBar" aria-label="Pages 1 à 5"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></nav>
+<nav id="numBar" aria-label="Pages 1 à 6"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></nav>
 <div id="mapPanel" hidden><div id="mapBar"><button id="mapSat" aria-label="Satellite">🛰️</button><button id="mapClose" aria-label="Fermer">✕</button></div><div id="mapBox"></div></div>
 <style>
 #vivrePanel{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}
@@ -5711,7 +5711,7 @@ const T = {
     cfAsk:"Quel produit cherchez-vous chez Carrefour ?",cfSearch:q=>`J'ai bien écouté, tu demandes ${q}, je cherche pour toi chez Carrefour.`,cfHead:q=>`Voici ce que j'ai trouvé pour ${q} chez Carrefour.`,
     cfNone:"Je n'ai rien trouvé chez Carrefour.",cfFail:"Carrefour n'est pas disponible pour le moment.",cfOut:"Épuisé.",cfNear:"Je cherche le Carrefour le plus proche.",cfNearHead:"Le Carrefour le plus proche.",cfNearNone:"Aucun Carrefour à moins de 30 kilomètres.",
     askService:"Quel service demandez-vous ? Sandwich, menus, radio…",
-    pgNav:"Pages 1 à 5",pg:["Où suis-je","Carte Qitari","Mode service","Résultats des championnats d'Europe","Je veux vivre"],
+    pgNav:"Pages 1 à 6",pg:["Où suis-je","Carte Qitari","Mode service","Résultats des championnats d'Europe","Je veux vivre","Sonar"],
     mapOpen:"Voici la carte.",mapNone:"La carte n'est pas disponible sans internet.",
     f2Wide:km=>`Rien dans 3 kilomètres. Voici ce qu'il y a dans ${km} kilomètres.`,f2Stat:(n,m,k)=>`J'ai lu ${n} restaurants dans ${k} kilomètres, dont ${m} avec un menu, et aucun plat ne correspond.`},
   ar:{tts:"ar-SA",title:"فرحوم",go:"أين أنا؟",repeat:"أعد",stop:"صمت",
@@ -5763,7 +5763,7 @@ const T = {
     cfAsk:"أي منتج تبحث عنه في كارفور؟",cfSearch:q=>`سمعتك جيداً، أنت تطلب ${q}، أبحث لك عنه في كارفور.`,cfHead:q=>`هذا ما وجدته لـ ${q} في كارفور.`,
     cfNone:"لم أجد شيئاً في كارفور.",cfFail:"كارفور غير متوفر حالياً.",cfOut:"غير متوفر.",cfNear:"أبحث عن أقرب كارفور.",cfNearHead:"أقرب كارفور.",cfNearNone:"لا يوجد كارفور على بعد أقل من 30 كيلومتراً.",
     askService:"أي خدمة تطلب؟ ساندويتش، قوائم، إذاعة…",
-    pgNav:"الصفحات من 1 إلى 5",pg:["أين أنا","خريطة قطاري","اختيار خدمة","نتائج البطولات الأوروبية","أريد أن أعيش"],
+    pgNav:"الصفحات من 1 إلى 6",pg:["أين أنا","خريطة قطاري","اختيار خدمة","نتائج البطولات الأوروبية","أريد أن أعيش","سونار"],
     mapOpen:"هذه هي الخريطة.",mapNone:"الخريطة غير متوفرة بدون إنترنت.",
     f2Wide:km=>`لا شيء في 3 كيلومترات. هذا ما وجدته في ${km} كيلومتر.`,f2Stat:(n,m,k)=>`قرأت ${n} مطعماً في ${k} كيلومتر، منها ${m} بقائمة، ولا طبق مطابق.`}
 };
@@ -7567,6 +7567,7 @@ async function numGo(n){
   else if(n===2) window.location.href = "https://farhoum2.kieda.online";   // bouton 2 : ouvre farhoum2
   else if(n===3) serviceMenu();
   else if(n===4) footballResults();
+  else if(n===6) window.location.href = "https://farhoum3.kieda.online";   // bouton 6 : Sonar (farhoum3)
   else vivreOpen();
 }
 document.querySelectorAll("#numBar button").forEach(b=>{ b.onclick = ()=>numGo(+b.dataset.n); });
