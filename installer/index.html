@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>window.__fhEvt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__fhEvt=e;});</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1a6e">
+<title>Farhoum فرحوم — Télécharger</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 120% at 50% 0%,#0a1340 0%,#02061c 70%);color:#fff;font-family:Tajawal,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+img{width:120px;height:120px;border-radius:26px;box-shadow:0 0 30px rgba(255,205,0,.35)}
+h1{margin:0;font-size:clamp(28px,8vw,44px);color:#ffe566}
+#dl{font:700 clamp(18px,5vw,24px) 'Reem Kufi',Tajawal,sans-serif;color:#241400;padding:16px 34px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,#ffe566,#ffd700 60%,#d99a25);box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 22px rgba(255,205,0,.35)}
+#msg{max-width:420px;min-height:3em;line-height:1.5;font-size:15px;color:#ffe9b8}
+</style>
+</head>
+<body>
+<img src="icon-192.png" alt="Farhoum">
+<h1>Farhoum فرحوم</h1>
+<button id="dl" type="button">⬇ Télécharger ici</button>
+<div id="msg"></div>
+<script>
+(function(){
+  var SITE=new URL('../',location.href).href;
+  var msg=document.getElementById('msg'), btn=document.getElementById('dl');
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(standalone){ location.replace(SITE); return; }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  window.addEventListener('appinstalled',function(){ location.replace(SITE); });
+  btn.addEventListener('click',function(){
+    var e=window.__fhEvt, ok=false;
+    if(e){ window.__fhEvt=null; try{ e.prompt(); ok=true; if(e.userChoice) e.userChoice.then(function(){},function(){}); }catch(x){} }
+    if(ok) return;
+    if(ios) msg.textContent='Appuyez sur Partager puis « Sur l’écran d’accueil » — اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»';
+    else msg.textContent='Menu du navigateur ⋮ puis « Installer l’application » — من قائمة المتصفح ⋮ اختر «تثبيت التطبيق»';
+  });
+})();
+</script>
+</body>
+</html>
