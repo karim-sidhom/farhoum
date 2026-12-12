@@ -437,7 +437,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </div>
 <h1 id="title">Farhoum</h1>
 <button id="go" aria-label="Farhoum">Touchez l'écran</button>
-<div class="row">
+<div class="row" role="group" aria-label="Commandes">
   <button id="menus">Menus des restaurants</button>
   <button id="repeat">Répéter</button>
   <button id="stop">Silence</button>
@@ -448,7 +448,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </div>
 <div id="out" role="status" aria-live="polite"></div>
 <nav id="numBar" aria-label="Pages 1 à 6"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></nav>
-<div id="mapPanel" hidden><div id="mapBar"><button id="mapSat" aria-label="Satellite">🛰️</button><button id="mapClose" aria-label="Fermer">✕</button></div><div id="mapBox"></div></div>
+<div id="mapPanel" hidden><div id="mapBar"><button id="mapSat" aria-label="Vue satellite" aria-pressed="true">🛰️</button><button id="mapClose" aria-label="Fermer">✕</button></div><div id="mapBox"></div></div>
 <style>
 #vivrePanel{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}
 #vivrePanel[hidden]{display:none}
@@ -529,9 +529,9 @@ html,body{margin:0;height:100%;background:#0d1a6e;font-family:system-ui,sans-ser
 &lt;div id="risk" class="risk-panel" style="display:none">&lt;/div>
 &lt;div id="pwaBox">&lt;img src="icons/icon-192.png" alt="">&lt;span id="pwaTxt">ثبّت خريطة قطاري على جهازك&lt;/span>&lt;button id="pwaInstall">تثبيت&lt;/button>&lt;button id="pwaClose" aria-label="إغلاق">✕&lt;/button>&lt;/div>
 &lt;div id="pwaUpd">&lt;span>يتوفر تحديث جديد&lt;/span>&lt;button id="pwaUpdBtn">تحديث&lt;/button>&lt;/div>
-&lt;div id="bar">&lt;span>👥 &lt;span id="cnt">0&lt;/span>&lt;/span>&lt;span>🚆 &lt;span id="tcnt">0&lt;/span>&lt;/span>
-&lt;select id="win">&lt;option value="3">آخر 3 د&lt;/option>&lt;option value="10" selected>آخر 10 د&lt;/option>&lt;option value="60">آخر ساعة&lt;/option>&lt;option value="1440">آخر 24 ساعة&lt;/option>&lt;/select>
-&lt;button id="sat">🛰️&lt;/button>&lt;span id="st">&lt;/span>&lt;span id="alast" style="margin-inline-start:6px;font-size:11px">&lt;/span>&lt;/div>
+&lt;div id="bar">&lt;span>&lt;span aria-hidden="true">👥&lt;/span> &lt;span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">المستخدمون&lt;/span> &lt;span id="cnt">0&lt;/span>&lt;/span>&lt;span>&lt;span aria-hidden="true">🚆&lt;/span> &lt;span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">القطارات&lt;/span> &lt;span id="tcnt">0&lt;/span>&lt;/span>
+&lt;select id="win" aria-label="الفترة الزمنية">&lt;option value="3">آخر 3 د&lt;/option>&lt;option value="10" selected>آخر 10 د&lt;/option>&lt;option value="60">آخر ساعة&lt;/option>&lt;option value="1440">آخر 24 ساعة&lt;/option>&lt;/select>
+&lt;button id="sat" aria-label="عرض القمر الصناعي">🛰️&lt;/button>&lt;span id="st">&lt;/span>&lt;span id="alast" style="margin-inline-start:6px;font-size:11px">&lt;/span>&lt;/div>
 &lt;script>
 var SUPABASE_URL='https://bzbfsppkhcucdgrnnryy.supabase.co';
 var SUPABASE_KEY='sb_publishable_nloJs1HsR2mboC6qP9Xzyg_6Ptu2wHW';
@@ -6790,7 +6790,8 @@ function renderMap(){
   const pts = [], s = S();
   const add = (lat,lon,emo,lines,z,cls)=>{
     if(lat==null || lon==null) return;
-    Lf.marker([lat,lon],{icon:Lf.divIcon({className:"fh-poi"+(cls?" "+cls:""),html:emo,iconSize:[28,28],iconAnchor:[14,14]}),zIndexOffset:z||0}).addTo(mapLayers).bindPopup(popupNode(lines));
+    const mk = Lf.marker([lat,lon],{icon:Lf.divIcon({className:"fh-poi"+(cls?" "+cls:""),html:emo,iconSize:[28,28],iconAnchor:[14,14]}),zIndexOffset:z||0}).addTo(mapLayers).bindPopup(popupNode(lines));
+    try{ const el = mk.getElement(); if(el){ el.setAttribute("role","button"); el.setAttribute("aria-label", lines.filter(Boolean).join(", ") || emo); } }catch(_){}
     pts.push([lat,lon]);
   };
   lastNear.forEach(p=>add(p.lat,p.lon,KIND_EMO[p.kind]||"📍",[(s.cat[p.kind]||"")+(p.name?" "+p.name:"")],100));
@@ -8096,12 +8097,12 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
 #fhDlIos{position:fixed;right:3vw;bottom:calc(env(safe-area-inset-bottom) + 11%);z-index:100000;white-space:nowrap;display:none;font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;font-size:clamp(12px,3.4vw,15px);color:#241400;padding:9px 12px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,#ffe566,#ffd700 60%,#d99a25);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.6),0 0 18px rgba(255,205,0,.35)}
 #fhDlMsg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 11% + 56px);z-index:100000;display:none;max-width:min(92vw,420px);text-align:center;background:#0d1a6eF2;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5}
 </style>
-<button id="fhDl" type="button">⬇ Télécharger Android</button>
-<button id="fhDlIos" type="button">&#128241; Télécharger iPhone</button>
-<div id="fhIosModal" style="display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px;">
+<button id="fhDl" type="button" aria-label="Télécharger l'application Android">⬇ Télécharger Android</button>
+<button id="fhDlIos" type="button" aria-label="Télécharger l'application iPhone">&#128241; Télécharger iPhone</button>
+<div id="fhIosModal" role="dialog" aria-modal="true" aria-labelledby="fhIosModalText" style="display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px;">
   <div style="max-width:340px;width:100%;padding:20px;border-radius:18px;background:#0d1a6e;border:1px solid rgba(255,215,0,.6);color:#ffe566;text-align:center;line-height:1.9;font-family:'Tajawal','Cairo',sans-serif;font-size:15px;direction:ltr;">
     <div id="fhIosModalText"></div>
-    <button type="button" onclick="document.getElementById('fhIosModal').style.display='none'" style="margin-top:14px;padding:10px 26px;border-radius:20px;border:0;background:#d4af37;color:#1a1000;font-weight:800;font-size:15px;cursor:pointer;">OK</button>
+    <button type="button" id="fhIosOk" onclick="fhIosClose()" style="margin-top:14px;padding:10px 26px;border-radius:20px;border:0;background:#d4af37;color:#1a1000;font-weight:800;font-size:15px;cursor:pointer;">OK</button>
   </div>
 </div>
 <div id="fhDlMsg" role="status"></div>
@@ -8138,6 +8139,12 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
 })();
 </script>
 <script>
+function fhIosClose(){
+  document.getElementById('fhIosModal').style.display = 'none';
+  var p = window.__fhIosPrev; window.__fhIosPrev = null;
+  if (p && p.focus) { try { p.focus(); } catch (x) {} }
+}
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('fhIosModal').style.display === 'flex') fhIosClose(); });
 function fhIosInstall(e){
   if (e && e.preventDefault) e.preventDefault();
   var ua = navigator.userAgent || '';
@@ -8154,11 +8161,113 @@ function fhIosInstall(e){
           '2) Choisis <b>« Sur l\'écran d\'accueil »</b><br>3) Appuie sur <b>« Ajouter »</b>';
   }
   document.getElementById('fhIosModalText').innerHTML = txt;
+  window.__fhIosPrev = document.activeElement;
   document.getElementById('fhIosModal').style.display = 'flex';
+  setTimeout(function(){ var b=document.getElementById('fhIosOk'); if(b) b.focus(); }, 50);
   return false;
 }
 window.fhIosInstall = fhIosInstall;
 document.getElementById('fhDlIos').addEventListener('click', fhIosInstall);
+</script>
+
+<!-- ===== Farhoum : compléments TalkBack (accessibilité totale) ===== -->
+<style id="fh-a11y2-css">
+/* Mode lecteur d'écran : la scène de la lampe ne couvre plus les boutons */
+html.sr #lampSplash{display:none!important}
+/* Après l'intro, la scène reste visible mais laisse passer le toucher :
+   l'exploration tactile de TalkBack trouve le grand bouton et les commandes en dessous */
+#lampSplash.live,#lampSplash.live *{pointer-events:none!important}
+.fh-vh{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+@media (prefers-reduced-motion: reduce){
+  #lampSplash *,#numBar button{animation:none!important;transition:none!important}
+}
+</style>
+<script id="fh-a11y2">
+(function(){
+  var H=document.documentElement;
+  function $id(i){return document.getElementById(i);}
+  function isFr(){try{return L!=='ar';}catch(e){return true;}}
+  function t(fr,ar){return isFr()?fr:ar;}
+  function setLbl(id,txt){var e=$id(id);if(e){e.setAttribute('aria-label',txt);e.lang=isFr()?'fr':'ar';}}
+  var sp=$id('lampSplash');
+
+  /* ---- Libellés : toujours dans la langue choisie ---- */
+  function labels(){
+    var sr=H.classList.contains('sr');
+    /* grand bouton : en mode lecteur d'écran, un seul geste = « où suis-je » */
+    var go=$id('go');
+    if(go){
+      var lbl;
+      if(sr) lbl=t("Où suis-je ? Décrit les lieux autour de vous. Pendant la lecture, appuyez à nouveau pour faire silence. Les autres fonctions sont dans les boutons suivants.",
+                   "أين أنا؟ يصف الأماكن من حولك. أثناء القراءة، اضغط مرة أخرى للإسكات. باقي الوظائف في الأزرار التالية.");
+      else { try{ lbl=S().aria; }catch(e){ lbl='Farhoum'; } }
+      go.setAttribute('aria-label',lbl); go.lang=isFr()?'fr':'ar';
+    }
+    var row=document.querySelector('.row'); if(row){row.setAttribute('aria-label',t('Commandes','الأوامر'));row.lang=isFr()?'fr':'ar';}
+    setLbl('mapClose',t('Fermer la carte','إغلاق الخريطة'));
+    setLbl('qmapClose',t('Fermer la carte Qitari','إغلاق خريطة قطاري'));
+    setLbl('vivreClose',t('Fermer la vidéo','إغلاق الفيديو'));
+    setLbl('mapSat',t('Vue satellite','عرض القمر الصناعي'));
+    var ms=$id('mapSat'); if(ms){ try{ ms.setAttribute('aria-pressed', mapSat?'true':'false'); }catch(e){} }
+    var qp=$id('qmapPanel'); if(qp){qp.setAttribute('aria-modal','true');qp.setAttribute('aria-label',t('Carte Qitari','خريطة قطاري'));}
+    var qf=qp&&qp.querySelector('iframe'); if(qf) qf.title=t('Carte Qitari : trains et utilisateurs','خريطة قطاري: القطارات والمستخدمون');
+    var vp=$id('vivrePanel'); if(vp) vp.setAttribute('aria-modal','true');
+    var vv=$id('vivreVid'); if(vv) vv.setAttribute('aria-label',t('Vidéo Je veux vivre, Hamdai BSG','فيديو أريد أن أعيش، حمداي'));
+    var mb=$id('mapBox'); if(mb){mb.setAttribute('role','region');mb.setAttribute('aria-label',t('Carte des lieux autour de vous','خريطة الأماكن من حولك'));}
+    document.querySelectorAll('#mapBox .leaflet-control-zoom-in').forEach(function(a){a.setAttribute('aria-label',t('Zoomer','تكبير'));a.title=t('Zoomer','تكبير');});
+    document.querySelectorAll('#mapBox .leaflet-control-zoom-out').forEach(function(a){a.setAttribute('aria-label',t('Dézoomer','تصغير'));a.title=t('Dézoomer','تصغير');});
+    try{ if(typeof mapUser!=='undefined'&&mapUser&&mapUser.getElement()) mapUser.getElement().setAttribute('aria-label',t('Vous êtes ici','أنت هنا')); }catch(e){}
+    /* barre des pages : signaler les boutons qui ouvrent un autre site */
+    try{
+      var s=S();
+      document.querySelectorAll('#numBar button').forEach(function(b){
+        var n=+b.dataset.n, x=n+', '+s.pg[n-1];
+        if(n===2||n===6) x+=t(', ouvre une autre page','، يفتح صفحة أخرى');
+        b.setAttribute('aria-label',x); b.lang=isFr()?'fr':'ar';
+      });
+    }catch(e){}
+    setLbl('fhDl',t("Télécharger l'application Android","تحميل التطبيق لأندرويد"));
+    setLbl('fhDlIos',t("Télécharger l'application iPhone","تحميل التطبيق لآيفون"));
+    var ok=$id('fhIosOk'); if(ok) ok.setAttribute('aria-label',t('Fermer','إغلاق'));
+  }
+
+  /* reprend après chaque changement de langue */
+  try{ var _al2=applyLang; applyLang=function(){_al2.apply(this,arguments);labels();}; }catch(e){}
+  /* reprend quand le mode lecteur d'écran ou le contraste change */
+  new MutationObserver(function(){labels();}).observe(H,{attributes:true,attributeFilter:['class','lang']});
+  /* reprend quand un panneau s'ouvre (carte Leaflet créée, iframe ajoutée) */
+  ['mapPanel','qmapPanel','vivrePanel'].forEach(function(id){
+    var el=$id(id); if(!el) return;
+    new MutationObserver(function(){ setTimeout(labels,60); setTimeout(labels,800); }).observe(el,{attributes:true,attributeFilter:['hidden'],childList:true});
+  });
+  /* marqueur « vous êtes ici » et contrôles ajoutés plus tard par la carte */
+  var mbx=$id('mapBox');
+  if(mbx){ var mt=null; new MutationObserver(function(){ clearTimeout(mt); mt=setTimeout(labels,200); }).observe(mbx,{childList:true,subtree:true}); }
+
+  /* ---- Satellite : l'état annoncé suit vraiment la carte ---- */
+  var msb=$id('mapSat');
+  if(msb) msb.addEventListener('click',function(){ setTimeout(function(){ try{ msb.setAttribute('aria-pressed', mapSat?'true':'false'); }catch(e){} },0); });
+
+  /* ---- Intro de la lampe ---- */
+  if(sp){
+    /* si la voix attend un « toucher l'écran », le double-toucher de TalkBack suffit */
+    document.addEventListener('click',function(){
+      if(sp.classList.contains('needtap')){ try{ sp.dispatchEvent(new Event('pointerdown')); }catch(e){} }
+    },true);
+    /* la scène laisse passer le toucher : le titre et le texte gardent le rôle « toucher l'écran » pour les voyants */
+    var fwd=['title','out','status'];
+    function liveSighted(){ return sp.classList.contains('live') && !H.classList.contains('sr'); }
+    fwd.forEach(function(id){
+      var el=$id(id); if(!el) return;
+      ['pointerdown','pointerup','pointercancel','pointerleave'].forEach(function(ev){
+        el.addEventListener(ev,function(){ if(liveSighted()){ var g=$id('go'); if(g) g.dispatchEvent(new Event(ev)); } });
+      });
+      el.addEventListener('click',function(){ if(liveSighted()){ var g=$id('go'); if(g) g.click(); } });
+    });
+  }
+
+  labels();
+})();
 </script>
 </body>
 </html>
