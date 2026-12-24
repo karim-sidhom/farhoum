@@ -437,6 +437,9 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </div>
 <h1 id="title">Farhoum</h1>
 <button id="go" aria-label="Farhoum">Touchez l'écran</button>
+<h2 class="fh-vh" id="hOut">Dernière réponse</h2>
+<div id="out" role="status" aria-live="off"></div>
+<h2 class="fh-vh" id="hRow">Commandes</h2>
 <div class="row" role="group" aria-label="Commandes">
   <button id="menus">Menus des restaurants</button>
   <button id="repeat">Répéter</button>
@@ -446,8 +449,8 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
   <button id="hour" aria-pressed="true">Annonce horaire : oui</button>
   <button id="lang">العربية</button>
 </div>
-<div id="out" role="status" aria-live="polite"></div>
-<nav id="numBar" aria-label="Pages 1 à 6"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></nav>
+<h2 class="fh-vh" id="hNav">Pages 1 à 8</h2>
+<nav id="numBar" aria-label="Pages 1 à 8"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button></nav>
 <div id="mapPanel" hidden><div id="mapBar"><button id="mapSat" aria-label="Vue satellite" aria-pressed="true">🛰️</button><button id="mapClose" aria-label="Fermer">✕</button></div><div id="mapBox"></div></div>
 <style>
 #vivrePanel{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}
@@ -460,14 +463,22 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 #vivreClose{position:absolute;top:12px;right:12px;z-index:2;min-width:56px;min-height:56px;font-size:28px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff}
 </style>
 <style id="numBarCss">
-body{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
-#numBar{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;gap:8px;direction:ltr;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--accent)}
-#numBar button{flex:1;min-height:60px;font-size:1.8rem;font-weight:800;padding:0;border-radius:14px;border:3px solid var(--accent);background:var(--panel);color:var(--accent)}
+:root{--nb:134px}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--nb))}
+#numBar{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--accent)}
+#numBar button{min-height:54px;font-size:1.8rem;font-weight:800;padding:0;border-radius:14px;border:3px solid var(--accent);background:var(--panel);color:var(--accent)}
 #numBar button:active{background:var(--accent);color:#0d1b3d}
-#mapPanel,#qmapPanel,#vivrePanel{padding-bottom:84px}
-#qmapClose{bottom:100px}
+#mapPanel,#qmapPanel,#vivrePanel{padding-bottom:calc(env(safe-area-inset-bottom) + var(--nb))}
+#lampSplash.live #lsCap{bottom:calc(env(safe-area-inset-bottom) + var(--nb) + 70px)!important}
 </style>
-<div id="qmapPanel" hidden role="dialog" aria-label="Carte Qitari"><button id="qmapClose" aria-label="Fermer">✕</button></div>
+<style id="qmBtnsCss">
+#qmapPanel:not([hidden]){display:flex;flex-direction:column}
+#qmapPanel iframe{flex:1;min-height:0;height:auto}
+#qmBtns{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:var(--bg)}
+#qmBtns button,#qmBtns #qmapClose{position:static;width:100%;min-width:0;min-height:clamp(64px,11vh,96px);padding:6px 8px;font-size:1.3rem;line-height:1.2;font-weight:800;border-radius:14px;border:3px solid var(--accent);background:var(--accent);color:#0d1b3d}
+#qmBtns #qmStop,#qmBtns #qmapClose{background:var(--panel);color:#fff;border-color:#fff}
+</style>
+<div id="qmapPanel" hidden role="dialog" aria-label="Carte Qitari"><div id="qmBtns"><button type="button" id="qmMe">Ma position</button><button type="button" id="qmAround">Autour de moi</button><button type="button" id="qmTrain">Train le plus proche</button><button type="button" id="qmSvc">Services proches</button><button type="button" id="qmStop">Silence</button><button type="button" id="qmapClose" aria-label="Fermer">Fermer la carte</button></div></div>
 <textarea id="qmapSrc" hidden>&lt;!DOCTYPE html>
 &lt;html lang="ar" dir="rtl">
 &lt;head>
@@ -5667,14 +5678,14 @@ const T = {
   fr:{tts:"fr-FR",title:"Farhoum",go:"Où suis-je ?",repeat:"Répéter",stop:"Silence",
     autoOn:"Mode marche : oui",autoOff:"Mode marche : non",other:"العربية",
     locating:"Recherche de votre position.",noGps:"Position introuvable. Vérifiez que la localisation est activée.",
-    nothing:"Aucun lieu connu à proximité.",offline:"Hors connexion. Données enregistrées utilisées.",noData:"Pas de connexion et aucune donnée enregistrée ici.",
+    nothing:"Aucun lieu connu à proximité.",offline:"Hors connexion. Données enregistrées utilisées.",noData:"Information indisponible pour le moment. Réessayez dans un instant.",
     m:n=>n<=1?"1 mètre":n+" mètres",
     dir:{front:"devant vous",right:"à droite",back:"derrière vous",left:"à gauche",
          N:"au nord",E:"à l'est",S:"au sud",W:"à l'ouest"},
     fmt:(c,d,w)=>`${c}, à ${d}, ${w}.`,
     walkOn:"Mode marche activé. Je vous préviens quand vous avancez.",walkOff:"Mode marche désactivé.",
     greet:"Bonjour, je suis Farhoum, votre ami. Je suis là pour vous accompagner dans presque toutes les tâches de la vie.",
-    intro:"Je vous dis où vous êtes et ce qui est autour de vous, je vous préviens en marchant, je signale les trains, les monuments, les restaurants et les magasins, je vous donne la météo et l'heure, et je joue la radio et le Coran. Je peux aussi appeler les supermarchés Carrefour et Géant, et vous donner des informations générales. Parlez-moi, ou touchez l'écran pour choisir : un toucher, où suis-je ; deux touchers, la carte ; trois touchers, le mode service ; quatre touchers, les résultats des championnats d'Europe ; cinq touchers, la vidéo Je veux vivre.",
+    intro:"Je vous dis où vous êtes et ce qui est autour de vous, je vous préviens en marchant, je signale les trains, les monuments, les restaurants et les magasins, je vous donne la météo et l'heure, et je joue la radio et le Coran. Je peux aussi appeler les supermarchés Carrefour et Géant, et vous donner des informations générales. Parlez-moi, ou touchez l'écran pour choisir : un toucher, où suis-je ; deux touchers, la carte ; trois touchers, le mode service ; quatre touchers, les résultats des championnats d'Europe ; cinq touchers, la vidéo Je veux vivre. Avec TalkBack, utilisez les boutons de l'écran.",
     gpsDenied:"L'accès à la position est refusé pour ce site. Dans Chrome, touchez le cadenas à côté de l'adresse, puis Autorisations, et autorisez la position. Rechargez ensuite la page.",
     gpsHttps:"Cette page doit être ouverte en HTTPS pour utiliser la position.",
     gpsSlow:"Le téléphone n'arrive pas à trouver le signal. Sortez à l'extérieur ou près d'une fenêtre, puis touchez de nouveau l'écran.",
@@ -5716,19 +5727,19 @@ const T = {
     cfAsk:"Quel produit cherchez-vous chez Carrefour ?",cfSearch:q=>`J'ai bien écouté, tu demandes ${q}, je cherche pour toi chez Carrefour.`,cfHead:q=>`Voici ce que j'ai trouvé pour ${q} chez Carrefour.`,
     cfNone:"Je n'ai rien trouvé chez Carrefour.",cfFail:"Carrefour n'est pas disponible pour le moment.",cfOut:"Épuisé.",cfNear:"Je cherche le Carrefour le plus proche.",cfNearHead:"Le Carrefour le plus proche.",cfNearNone:"Aucun Carrefour à moins de 30 kilomètres.",
     askService:"Quel service demandez-vous ? Sandwich, menus, radio…",
-    pgNav:"Pages 1 à 6",pg:["Où suis-je","Carte Qitari","Mode service","Résultats des championnats d'Europe","Je veux vivre","Sonar"],
+    pgNav:"Pages 1 à 8",pg:["Où suis-je","Carte à gros boutons","Mode service","Résultats des championnats d'Europe","Je veux vivre","Sonar","Messagerie","Alami"],
     mapOpen:"Voici la carte.",mapNone:"La carte n'est pas disponible sans internet.",
     f2Wide:km=>`Rien dans 3 kilomètres. Voici ce qu'il y a dans ${km} kilomètres.`,f2Stat:(n,m,k)=>`J'ai lu ${n} restaurants dans ${k} kilomètres, dont ${m} avec un menu, et aucun plat ne correspond.`},
   ar:{tts:"ar-SA",title:"فرحوم",go:"أين أنا؟",repeat:"أعد",stop:"صمت",
     autoOn:"وضع المشي: نعم",autoOff:"وضع المشي: لا",other:"Français",
     locating:"جارٍ تحديد موقعك.",noGps:"تعذّر تحديد الموقع. تأكد من تفعيل الموقع.",
-    nothing:"لا يوجد مكان معروف بالقرب منك.",offline:"لا يوجد اتصال. تم استخدام البيانات المحفوظة.",noData:"لا يوجد اتصال ولا بيانات محفوظة هنا.",
+    nothing:"لا يوجد مكان معروف بالقرب منك.",offline:"لا يوجد اتصال. تم استخدام البيانات المحفوظة.",noData:"المعلومة غير متوفرة حالياً. أعد المحاولة بعد لحظة.",
     m:n=>n+" متر",
     dir:{front:"أمامك",right:"على يمينك",back:"خلفك",left:"على يسارك",N:"شمالاً",E:"شرقاً",S:"جنوباً",W:"غرباً"},
     fmt:(c,d,w)=>`${c}، على بعد ${d}، ${w}.`,
     walkOn:"تم تفعيل وضع المشي. سأنبّهك عندما تتحرك.",walkOff:"تم إيقاف وضع المشي.",
     greet:"مرحباً، أنا فرحوم، صديقك. أنا هنا لأرافقك في تقريباً كل مهام الحياة.",
-    intro:"أخبرك أين أنت وما حولك، وأنبّهك أثناء المشي، وأدلّك على القطارات والمعالم والمطاعم والمتاجر، وأعطيك الطقس والوقت، وأشغّل الإذاعة والقرآن الكريم. ويمكنني أيضاً الاتصال بالمتاجر الكبرى كارفور وجيان، وإعطاءك معلومات عامة. تكلّم معي أو المس الشاشة للاختيار: لمسة واحدة، أين أنا؛ لمستان، الخريطة؛ ثلاث لمسات، وضع الخدمات؛ أربع لمسات، نتائج البطولات الأوروبية؛ خمس لمسات، فيديو أريد أن أعيش.",
+    intro:"أخبرك أين أنت وما حولك، وأنبّهك أثناء المشي، وأدلّك على القطارات والمعالم والمطاعم والمتاجر، وأعطيك الطقس والوقت، وأشغّل الإذاعة والقرآن الكريم. ويمكنني أيضاً الاتصال بالمتاجر الكبرى كارفور وجيان، وإعطاءك معلومات عامة. تكلّم معي أو المس الشاشة للاختيار: لمسة واحدة، أين أنا؛ لمستان، الخريطة؛ ثلاث لمسات، وضع الخدمات؛ أربع لمسات، نتائج البطولات الأوروبية؛ خمس لمسات، فيديو أريد أن أعيش. مع قارئ الشاشة استعمل أزرار الشاشة.",
     gpsDenied:"تم رفض الوصول إلى الموقع لهذا الموقع. في كروم المس القفل بجانب العنوان ثم الأذونات واسمح بالموقع. ثم أعد تحميل الصفحة.",
     gpsHttps:"يجب فتح هذه الصفحة عبر HTTPS لاستعمال الموقع.",
     gpsSlow:"الهاتف لا يجد الإشارة. اخرج إلى الخارج أو اقترب من نافذة، ثم المس الشاشة من جديد.",
@@ -5768,13 +5779,31 @@ const T = {
     cfAsk:"أي منتج تبحث عنه في كارفور؟",cfSearch:q=>`سمعتك جيداً، أنت تطلب ${q}، أبحث لك عنه في كارفور.`,cfHead:q=>`هذا ما وجدته لـ ${q} في كارفور.`,
     cfNone:"لم أجد شيئاً في كارفور.",cfFail:"كارفور غير متوفر حالياً.",cfOut:"غير متوفر.",cfNear:"أبحث عن أقرب كارفور.",cfNearHead:"أقرب كارفور.",cfNearNone:"لا يوجد كارفور على بعد أقل من 30 كيلومتراً.",
     askService:"أي خدمة تطلب؟ ساندويتش، قوائم، إذاعة…",
-    pgNav:"الصفحات من 1 إلى 6",pg:["أين أنا","خريطة قطاري","اختيار خدمة","نتائج البطولات الأوروبية","أريد أن أعيش","سونار"],
+    pgNav:"الصفحات من 1 إلى 8",pg:["أين أنا","خريطة بأزرار كبيرة","اختيار خدمة","نتائج البطولات الأوروبية","أريد أن أعيش","سونار","الرسائل","عالمي"],
     mapOpen:"هذه هي الخريطة.",mapNone:"الخريطة غير متوفرة بدون إنترنت.",
     f2Wide:km=>`لا شيء في 3 كيلومترات. هذا ما وجدته في ${km} كيلومتر.`,f2Stat:(n,m,k)=>`قرأت ${n} مطعماً في ${k} كيلومتر، منها ${m} بقائمة، ولا طبق مطابق.`}
 };
 let L = localStorage.getItem("lang") || "fr";
 const $ = id => document.getElementById(id);
 const S = () => T[L];
+/* Mode lecteur d'écran (TalkBack) : l'aide parle des boutons, pas du nombre de touchers */
+const T_SR = {
+  fr:{
+    intro:T.fr.intro.replace(/Parlez-moi, ou touchez l'écran.*$/,"Parlez-moi, ou utilisez les boutons de l'écran."),
+    help:"Vous pouvez parler. Dites : où suis-je, météo, heure, répète, silence, marche, arrête la marche, annonce horaire, menus, un plat comme sandwich ou pizza, arabe, ou aide. Ou utilisez les boutons. Le grand bouton en haut dit où vous êtes. Juste après, vous trouvez ma dernière réponse. Ensuite viennent les autres boutons, comme Carte à gros boutons, Mode service, Résultats football et Vidéo Je veux vivre. En bas de l'écran, les pages 1 à 8. Glissez un doigt vers la droite pour passer au bouton suivant, et touchez deux fois pour l'activer. Si je parle, le bouton Silence me fait taire.",
+    waitMore:"Patientez un peu, je vais vous fournir des données plus poussées dans quelque temps. Si vous cherchez un sandwich, les menus, la radio, utilisez le bouton Mode service. Utilisez le bouton Résultats football si vous voulez entendre l'ensemble des résultats des championnats d'Europe."},
+  ar:{
+    intro:T.ar.intro.replace(/تكلّم معي أو المس الشاشة.*$/,"تكلّم معي أو استعمل أزرار الشاشة."),
+    help:"يمكنك الكلام. قل: أين أنا، طقس، الساعة، أعد، صمت، امش، أوقف المشي، كل ساعة، قوائم، اسم طبق مثل ساندويتش أو بيتزا، فرنسي، أو مساعدة. أو استعمل الأزرار. الزر الكبير في الأعلى يقول لك أين أنت. بعده مباشرة تجد آخر جواب مني. ثم تأتي بقية الأزرار مثل خريطة بأزرار كبيرة، وضع الخدمة، نتائج كرة القدم، وفيديو أريد أن أعيش. في أسفل الشاشة الصفحات من 1 إلى 8. مرّر إصبعك للانتقال إلى الزر التالي، وانقر مرتين لتفعيله. إذا كنت أتكلم، زر صمت يسكتني.",
+    waitMore:"انتظر قليلاً، سأوافيك بمعطيات أدق بعد قليل. إذا كنت تبحث عن ساندويتش أو قوائم أو إذاعة، استعمل زر وضع الخدمة. استعمل زر نتائج كرة القدم إذا أردت سماع جميع نتائج البطولات الأوروبية."}
+};
+for(const l of ["fr","ar"]) for(const k of ["intro","help","waitMore"]){
+  let base = T[l][k], plus = "";
+  Object.defineProperty(T[l],k,{
+    get:()=>document.documentElement.classList.contains("sr") ? T_SR[l][k]+plus : base+plus,
+    set:v=>{ v = String(v); const cur = T[l][k]; if(v.startsWith(cur)) plus += v.slice(cur.length); else { base = v; plus = ""; } }   // les ajouts (T.fr.help += …) valent pour les deux aides
+  });
+}
 /* article devant le plat annoncé (« tu demandes un sandwich ») */
 function frArt(q){ q = String(q).trim(); if(/[\u0600-\u06FF]/.test(q)) return ""; if(/[sx]$/i.test(q) || /^(pasta|spaghetti|macaroni)/i.test(q)) return "des "; if(/^(pizza|chawarma|shawarma|salade|soupe|cr[eê]pe|brique|assiette|p[aâ]te)/i.test(q)) return "une "; return "un "; }
 
@@ -6318,6 +6347,13 @@ function loadCache(lat,lon){
 }
 
 /* ---------- Description ---------- */
+/* « Pharmacie » + « Pharmacie B » = « Pharmacie B » : le type n'est pas répété si le nom commence déjà par lui */
+function placeLabel(cat,name){
+  const n = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f\u064B-\u0652]/g,"").toLowerCase().trim();
+  const c = n(cat), m = n(name).replace(/^ال/,"");
+  if(c && m.startsWith(c) && !/^[\p{L}\p{N}]/u.test(m.slice(c.length))) return name;
+  return [cat,name].filter(Boolean).join(" ");
+}
 function describe(lat,lon,items){
   const s = S();
   const seen = new Set();
@@ -6332,7 +6368,7 @@ function describe(lat,lon,items){
   if(!list.length) return s.nothing;
   return list.map(p=>{
     const cat = s.cat[p.kind] || (p.name ? "" : s.cat._);
-    const label = [cat,p.name].filter(Boolean).join(" ");
+    const label = placeLabel(cat,p.name);
     return s.fmt(label, s.m(roundDist(p.d)), where(p.b));
   }).join(" ");
 }
@@ -6486,7 +6522,7 @@ function servicesText(lat,lon,found,near){
     const r = found[c.id]; if(!r) return;
     if(near.some(p=>(p.kind===c.kind || (c.kind==="mosque" && p.kind==="place_of_worship")) && dist(p.lat,p.lon,r.lat,r.lon)<30)) return;
     const nm = (r.name && r.name!==c.id) ? r.name : "";
-    const label = [s.cat[c.kind]||"",nm].filter(Boolean).join(" ");
+    const label = placeLabel(s.cat[c.kind]||"",nm);
     out.push(s.fmt(label, svcDist(dist(lat,lon,r.lat,r.lon)), where(bearing(lat,lon,r.lat,r.lon))));
   });
   return out.length ? s.svcHead+" "+out.join(" ") : "";
@@ -7511,16 +7547,89 @@ function qmapOpen(){
     f.setAttribute("allow","geolocation; microphone; autoplay");
     /* si le GPS propre au cadre échoue, la carte reprend le GPS de Farhoum (déjà autorisé) ; sinon rien ne change */
     const shim = "<script>(function(){try{var own=navigator.geolocation,par=parent.navigator.geolocation,W={},n=0;if(!own||!par)return;var g={getCurrentPosition:function(ok,err,o){own.getCurrentPosition(ok,function(e){par.getCurrentPosition(ok,err||function(){},o);},o);},watchPosition:function(ok,err,o){var id=++n,st={got:false,par:null};W[id]=st;st.own=own.watchPosition(function(p){st.got=true;ok(p);},function(e){if(st.par===null&&!st.got){st.par=par.watchPosition(ok,err||function(){},o);}else if(err){err(e);}},o);return id;},clearWatch:function(id){var st=W[id];if(!st)return;try{own.clearWatch(st.own);}catch(e){}if(st.par!==null){try{par.clearWatch(st.par);}catch(e){}}delete W[id];}};Object.defineProperty(navigator,'geolocation',{value:g,configurable:true});}catch(e){}})();<\/script>";
-    f.srcdoc = $("qmapSrc").value.replace(/<head>/i, m=>m+shim);
+    f.srcdoc = $("qmapSrc").value.replace(/<head>/i, m=>m+"<style>body>*:not(#map){display:none!important}.leaflet-control-zoom{display:none!important}.leaflet-popup-close-button{width:46px!important;height:46px!important;font-size:24px!important;line-height:46px!important}</style>"+shim);
+    f.setAttribute("aria-hidden","true"); f.tabIndex = -1;      // TalkBack ne trouve que les gros boutons
+    let named = false; const nameIt = ()=>{ if(named) return; try{ const w = f.contentWindow; if(w && w.map && w.L && w.document.getElementById("meDescBtn")){ named = true; clearInterval(nt); qmA11y(w); } }catch(_){} };
+    const nt = setInterval(()=>{ if(!f.isConnected) clearInterval(nt); else nameIt(); },300); f.addEventListener("load",nameIt);
     P.appendChild(f);
   }
   P.hidden = false;
 }
 function qmapClose(){
-  const P = $("qmapPanel"); P.hidden = true;
+  const P = $("qmapPanel"); if(!P.hidden){ qmTok++; qmHush(); } P.hidden = true;
   const f = P.querySelector("iframe"); if(f) f.remove();
 }
 $("qmapClose").onclick = qmapClose;
+/* ---------- Noms lisibles par TalkBack dans la carte Qitari ---------- */
+function qmA11y(w){
+  const d = w.document, fr = L!=="ar", t = (a,b)=>fr?a:b, map = w.map, Lf = w.L; if(!map || !Lf) return;
+  const lbl = (e,x)=>{ if(e && e.getAttribute("aria-label")!==x){ e.setAttribute("aria-label",x); e.lang = L; } };
+  /* carte à gros boutons : on n'affiche que la carte ; barre du haut, zoom, panneaux et messages sont masqués (le code de Qitari continue de tourner) */
+  /* (le style qui masque tout est mis dans la page avant son affichage, voir qmapOpen) */
+  const NAMES = {sat:["Changer entre satellite et plan","التبديل بين القمر الصناعي والخريطة"],meBtn:["Centrer sur ma position","التوسيط على موقعي"],meGuideBtn:["Guidage vocal","التوجيه الصوتي"],
+    meDescBtn:["Décrire le lieu","وصف المكان"],prgBtn:["Mon programme de trajet","برنامج رحلتي"],glvBtn:["Restaurants et menus","المطاعم والقوائم"],midBtn:["Services au milieu des gares","خدمات منتصف المحطات"],win:["Période affichée","الفترة الزمنية"]};
+  const plain = h=>{ const x = d.createElement("div"); x.innerHTML = String(h).split(/<br\s*\/?>/i)[0]; return x.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim(); };
+  const nameOf = m=>{
+    const c = (m.options.icon && m.options.icon.options && m.options.icon.options.className)||"";
+    let tip = "", pop = "";
+    try{ const x = m.getTooltip && m.getTooltip(); if(x) tip = plain(x.getContent()); }catch(_){}
+    try{ const x = m.getPopup && m.getPopup(); if(x && typeof x.getContent()==="string") pop = plain(x.getContent()); }catch(_){}
+    if(/train/.test(c)) return t("Train ","قطار ")+(tip||pop);
+    return pop || tip || t("Lieu","مكان");
+  };
+  let busyT = null;
+  const pass = ()=>{
+    busyT = null;
+    for(const id in NAMES) lbl(d.getElementById(id), NAMES[id][fr?0:1]);
+    const gb = d.getElementById("meGuideBtn"); if(gb) gb.setAttribute("aria-pressed", gb.style.opacity===".45"||gb.style.opacity==="0.45" ? "false" : "true");
+    const mp = d.getElementById("map"); if(mp){ mp.setAttribute("role","region"); lbl(mp,t("Carte","خريطة")); }
+    lbl(d.querySelector(".leaflet-control-zoom-in"),t("Zoomer","تكبير")); lbl(d.querySelector(".leaflet-control-zoom-out"),t("Dézoomer","تصغير"));
+    d.querySelectorAll(".leaflet-popup-close-button").forEach(e=>lbl(e,t("Fermer la fiche","إغلاق البطاقة")));
+    d.querySelectorAll("input:not([aria-label]),textarea:not([aria-label])").forEach(e=>{ if(e.placeholder) e.setAttribute("aria-label",e.placeholder); });
+    d.querySelectorAll("button:not([aria-label])").forEach(e=>{ if(e.title && !/[\p{L}]/u.test(e.textContent)) e.setAttribute("aria-label",e.title); });
+    const bd = map.getBounds();
+    map.eachLayer(m=>{
+      if(!(m instanceof Lf.Marker)) return; const e = m.getElement && m.getElement(); if(!e) return;
+      if(bd.contains(m.getLatLng())){ e.removeAttribute("aria-hidden"); e.tabIndex = 0; e.setAttribute("role","button"); lbl(e, e.querySelector(".me-dot") ? t("Vous êtes ici","أنت هنا") : nameOf(m)); }
+      else { e.setAttribute("aria-hidden","true"); e.tabIndex = -1; }       // hors de l'écran : revient dès qu'on déplace la carte
+    });
+  };
+  const soon = ()=>{ if(!busyT) busyT = w.setTimeout(pass,400); };
+  map.on("moveend layeradd",soon); w.setInterval(soon,4000); pass();
+  /* messages affichés sans voix : lus par TalkBack ; s'ils sont déjà parlés, pas de double lecture */
+  const toast = d.getElementById("meToast"), live = d.createElement("div");
+  live.setAttribute("role","status"); live.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; d.body.appendChild(live);
+  if(toast) new w.MutationObserver(()=>w.setTimeout(()=>{ if(!w.speechSynthesis.speaking && !speechSynthesis.speaking) live.textContent = toast.textContent; },500)).observe(toast,{childList:true,characterData:true,subtree:true});
+}
+/* ---------- Boutons simples sous la carte (texte clair, réponse parlée) ---------- */
+const QM_TXT = {
+  fr:{qmMe:"Ma position",qmAround:"Autour de moi",qmTrain:"Train le plus proche",qmSvc:"Services proches",qmStop:"Silence",qmapClose:"Fermer la carte",
+      wait:"Je cherche, un instant.",noAddr:"Votre position est sur la carte, mais l'adresse n'est pas disponible.",fail:"La recherche ne répond pas. Réessayez dans un instant."},
+  ar:{qmMe:"موقعي",qmAround:"ما حولي",qmTrain:"أقرب قطار",qmSvc:"الخدمات القريبة",qmStop:"صمت",qmapClose:"أغلق الخريطة",
+      wait:"أبحث، لحظة.",noAddr:"موقعك على الخريطة، لكن العنوان غير متوفر.",fail:"البحث لا يستجيب. أعد المحاولة بعد لحظة."}
+};
+let qmTok = 0;
+function qmLang(){ const x = QM_TXT[L]||QM_TXT.fr; ["qmMe","qmAround","qmTrain","qmSvc","qmStop","qmapClose"].forEach(id=>{ const b = $(id); b.textContent = x[id]; b.lang = L; }); }
+function qmHush(){ hush(); try{ $("qmapPanel").querySelector("iframe").contentWindow.speechSynthesis.cancel(); }catch(_){} }
+async function qmAsk(kind){
+  const tok = ++qmTok, x = QM_TXT[L]||QM_TXT.fr;
+  qmHush(); speak(x.wait);
+  if(kind==="me"){ try{ $("qmapPanel").querySelector("iframe").contentDocument.getElementById("meBtn").click(); }catch(_){} }   // centre la carte sur l'utilisateur
+  let t = "";
+  try{
+    const p = await getPos(), lat = p.coords.latitude, lon = p.coords.longitude;
+    if(kind==="me") t = (await addressText(lat,lon)) || x.noAddr;
+    else if(kind==="around"){ const pl = await fetchPlaces(lat,lon).catch(()=>null); t = pl ? describe(lat,lon,pl.items) : x.fail; }
+    else if(kind==="train") t = trainText(lat,lon) || S().trNone;
+    else { const f = await fetchServices(lat,lon).catch(()=>null); t = (f && servicesText(lat,lon,f,[])) || x.fail; }
+  }catch(e){ t = e && e.code ? gpsMsg(e) : x.fail; }
+  if(tok===qmTok) speak(t);
+}
+$("qmMe").onclick = ()=>qmAsk("me");
+$("qmAround").onclick = ()=>qmAsk("around");
+$("qmTrain").onclick = ()=>qmAsk("train");
+$("qmSvc").onclick = ()=>qmAsk("svc");
+$("qmStop").onclick = ()=>{ qmTok++; qmHush(); };
 /* ---------- Vidéo « Je veux vivre » de Hamdai BSG (cinq touchers) : participation des aveugles ---------- */
 function vivreOpen(){
   hush(); micToMusic();
@@ -7549,13 +7658,19 @@ go.onclick = ()=>{
   if(tapTimer || now-hushAt<=600){ clearTimeout(tapTimer); tapTimer = null; hushAt = 0; tap2Timer = setTimeout(()=>{ tap2Timer = null; qmapOpen(); },600); return; } // deux touchers = carte Qitari
   tapTimer = setTimeout(()=>{ tapTimer = null; activate(); },600);          // un toucher = où suis-je
 };
-/* ---------- Boutons 1 à 5 : changer de page par un numéro, annoncé à voix haute (TalkBack) ---------- */
+/* ---------- Boutons 1 à 8 : changer de page par un numéro, annoncé à voix haute (TalkBack) ---------- */
 function numBarLang(){
-  const s = S();
+  const s = S(); qmLang();
   $("numBar").setAttribute("aria-label", s.pgNav);
   document.querySelectorAll("#numBar button").forEach(b=>{ const n = +b.dataset.n; b.setAttribute("aria-label", n+", "+s.pg[n-1]); });
 }
 let numTok = 0;
+/* L'alerte trottoir est éteinte à l'ouverture du site : on le dit toujours avant */
+async function goSonar(tok){
+  speak(L==="ar" ? "انتباه: تنبيه الرصيف متوقف عند فتح الصفحة. المس زر تنبيه الرصيف لتشغيله." : "Attention : l'alerte trottoir est éteinte à l'ouverture. Touchez le bouton Alerte trottoir pour l'allumer.");
+  await waitSpeech(); if(tok!==numTok) return;
+  window.location.href = "https://sanscanne.kieda.online";
+}
 async function numGo(n){
   const tok = ++numTok;
   [tapTimer,tap2Timer,tap3Timer,tap4Timer].forEach(t=>clearTimeout(t)); tapTimer = tap2Timer = tap3Timer = tap4Timer = null; hushAt = 0;
@@ -7570,10 +7685,12 @@ async function numGo(n){
   speak(n+". "+S().pg[n-1]+".");                       // la page est annoncée
   await waitSpeech(); if(tok!==numTok) return;
   if(n===1) whereAmI();
-  else if(n===2) window.location.href = "https://farhoum2.kieda.online";   // bouton 2 : ouvre farhoum2
+  else if(n===2) qmapOpen();   // bouton 2 : carte à gros boutons (farhoum2 : dire « grande carte »)
   else if(n===3) serviceMenu();
   else if(n===4) footballResults();
-  else if(n===6) window.location.href = "https://farhoum3.kieda.online";   // bouton 6 : Sonar (farhoum3)
+  else if(n===6) goSonar(tok);   // bouton 6 : Sonar (sanscanne)
+  else if(n===7) window.location.href = "https://farhoum3.kieda.online";   // bouton 7 : Messagerie (farhoum3)
+  else if(n===8) window.location.href = "https://alami.kieda.online";   // bouton 8 : Alami
   else vivreOpen();
 }
 document.querySelectorAll("#numBar button").forEach(b=>{ b.onclick = ()=>numGo(+b.dataset.n); });
@@ -7687,7 +7804,9 @@ const BRIQUES = [
   {k:/cam[ée]ra|voir|objet|كاميرا|كاميره/i, fr:"Caméra : dites « caméra ». Je regarde à travers le téléphone et je vous dis les objets et les personnes devant vous. Dites « arrête la caméra » pour l'arrêter.", ar:"الكاميرا: قل «كاميرا». أنظر عبر الهاتف وأخبرك بالأشياء والأشخاص أمامك. قل «أوقف الكاميرا» لإيقافها."},
   {k:/foot|championnat|match|كرة|بطول|ماتش/i, fr:"Football : touchez quatre fois l'écran, ou dites « résultats du football », pour les résultats et classements des championnats d'Europe.", ar:"كرة القدم: المس الشاشة أربع مرات أو قل «نتائج كرة القدم» لنتائج وترتيب البطولات الأوروبية."},
   {k:/vid[ée]o|vivre|فيديو|أعيش/i, fr:"Vidéo « Je veux vivre » de Hamdai BSG : touchez cinq fois l'écran ou dites « vidéo ».", ar:"فيديو «أريد أن أعيش» لحمداي: المس الشاشة خمس مرات أو قل «فيديو»."},
-  {k:/sonar|obstacle|سونار|عائق/i, fr:"Sonar : touchez le bouton 6, ou dites « sonar », pour ouvrir le détecteur d'obstacles.", ar:"السونار: المس الزر 6 أو قل «سونار» لفتح كاشف العوائق."},
+  {k:/sonar|obstacle|trottoir|سونار|عائق/i, fr:"Sonar : touchez le bouton 6, ou dites « sonar », pour ouvrir l'alerte trottoir, avec ses zones vertes et rouges. Touchez ensuite le bouton Alerte trottoir pour l'activer.", ar:"السونار: المس الزر 6 أو قل «سونار» لفتح تنبيه الرصيف بمناطقه الخضراء والحمراء. ثم المس زر تنبيه الرصيف لتفعيله."},
+  {k:/messag|رسائل|مراسلة/i, fr:"Messagerie : touchez le bouton 7, ou dites « messagerie », pour envoyer des messages vocaux, des photos et des vidéos.", ar:"الرسائل: المس الزر 7 أو قل «الرسائل» لإرسال رسائل صوتية وصور وفيديوهات."},
+  {k:/\balami\b|(?:^|\s)عالمي(?:\s|$)/i, fr:"Alami : touchez le bouton 8, ou dites « Alami », pour ouvrir le fil d'actualités, vos amis, la radio et la télé.", ar:"عالمي: المس الزر 8 أو قل «عالمي» لفتح الأخبار وأصدقائك والإذاعة والتلفزة."},
   {k:/wiki|encyclop|question|savoir|apprend|موسوعة|ويكي|سؤال|معلومة/i, fr:"Wikipédia : posez n'importe quelle question, par exemple « qui était Habib Bourguiba » ou « c'est quoi un volcan ». Dites ensuite « la suite » pour en savoir plus, ou « autre » pour un autre article. Dites aussi « apprends-moi quelque chose » ou « éphéméride ».", ar:"ويكيبيديا: اسأل أي سؤال مثل «من هو الحبيب بورقيبة» أو «ما هو البركان». ثم قل «أكمل» لمعرفة المزيد أو «غيره» لمقال آخر. وقل أيضاً «علمني شيئاً» أو «حدث في مثل هذا اليوم»."},
   {k:/calcul|compte|math|حساب|احسب/i, fr:"Calculatrice : dites par exemple « combien font 12 fois 7 », « 250 divisé par 4 », « racine carrée de 81 » ou « 15 pour cent de 80 ».", ar:"الحاسبة: قل مثلاً «كم 12 ضرب 7» أو «250 قسمة 4» أو «جذر 81» أو «15 بالمئة من 80»."},
   {k:/voix|vitesse|lent|rapide|contraste|صوت|أسرع|أبطأ|تباين/i, fr:"Voix et affichage : dites « voix plus rapide », « voix plus lente », « change de voix », « contraste élevé », « arabe » ou « français ».", ar:"الصوت والعرض: قل «صوت أسرع» أو «صوت أبطأ» أو «غير الصوت» أو «تباين عالٍ» أو «فرنسي» أو «عربي»."},
@@ -7698,8 +7817,8 @@ function brCatalogue(){
   const head = ar ? "هذه كل خدماتي، يا صديقي. " : "Voici toutes mes briques, mon ami. ";
   const tail = ar ? " اسألني مثلاً: كيف تعمل الإذاعة، لأشرح لك خدمة بعينها." : " Demandez par exemple : comment marche la radio, pour l'explication d'une brique.";
   const names = ar
-    ? "أين أنا، العنوان، وضع المشي، المعالم، القطارات، الخريطة، الخدمات القريبة، المطاعم والقوائم، البحث عن طبق، كارفور وجيان، الإذاعة، الموسيقى الحرة، القرآن، أوقات الصلاة والأذان، الطقس، الساعة والتاريخ، الكاميرا، نتائج كرة القدم، فيديو أريد أن أعيش، السونار، ويكيبيديا للإجابة على أسئلتك، الحاسبة، والتحكم في الصوت."
-    : "où suis-je, l'adresse, le mode marche, les monuments, les trains, la carte, les services proches, les restaurants et leurs menus, la recherche de plats, Carrefour et Géant, la radio, la musique libre, le Coran, les heures de prière et l'adhan, la météo, l'heure et la date, la caméra, les résultats du football, la vidéo Je veux vivre, le sonar, Wikipédia pour répondre à vos questions, la calculatrice, et le réglage de la voix.";
+    ? "أين أنا، العنوان، وضع المشي، المعالم، القطارات، الخريطة، الخدمات القريبة، المطاعم والقوائم، البحث عن طبق، كارفور وجيان، الإذاعة، الموسيقى الحرة، القرآن، أوقات الصلاة والأذان، الطقس، الساعة والتاريخ، الكاميرا، نتائج كرة القدم، فيديو أريد أن أعيش، السونار، الرسائل، عالمي، ويكيبيديا للإجابة على أسئلتك، الحاسبة، والتحكم في الصوت."
+    : "où suis-je, l'adresse, le mode marche, les monuments, les trains, la carte, les services proches, les restaurants et leurs menus, la recherche de plats, Carrefour et Géant, la radio, la musique libre, le Coran, les heures de prière et l'adhan, la météo, l'heure et la date, la caméra, les résultats du football, la vidéo Je veux vivre, le sonar, la messagerie, Alami, Wikipédia pour répondre à vos questions, la calculatrice, et le réglage de la voix.";
   brSay(head+names+tail);
 }
 const BR_CAPS = /(?:que sais[- ]tu faire|tu sais faire quoi|qu'?est[- ]ce que tu (?:sais|peux) faire|que peux[- ]tu faire|tes (?:fonctions|briques|services|capacit[ée]s)|toutes? (?:les|tes) briques|liste des (?:briques|fonctions|commandes|services)|menu principal|ماذا تعرف|ماذا تستطيع|شنوة تعرف|شنية تعرف|شنوة تنجم|خدماتك|قائمة الخدمات|كل الخدمات|كل الأوامر)/i;
@@ -7740,13 +7859,16 @@ async function brMonuments(){
 }
 function brClick(id,fallback){ const el = $(id); if(el) el.click(); else if(fallback) speak(fallback); }
 const BR_LAUNCH = [
+  [/grande carte|الخريطة الكبيرة|خريطة كبيرة/i, ()=>{ window.location.href = "https://farhoum2.kieda.online"; }],
   [/(?:liste des |les )?monuments?(?: proches?| autour)?\s*$|^\s*(?:quels? )?monuments|المعالم|معالم قريبة|آثار قريبة/i, ()=>brMonuments()],
   [/train le plus proche|prochain train|o[uù] (?:est|sont) (?:le|les) trains?|position du train|أقرب قطار|وين القطار|القطار القادم|القطار الجاي/i, ()=>brTrain()],
   [/carte (?:des )?trains?|qitari|خريطة القطار|قطاري/i, ()=>qmapOpen()],
   [/heures? (?:de |des )?pri[èe]res?|horaires? (?:de |des )?pri[èe]res?|prochaine pri[èe]re|adhan|أوقات الصلاة|اوقات الصلاة|وقت الصلاة|مواقيت الصلاة|الصلاة القادمة/i, ()=>brPrayer()],
   [/r[ée]sultats?(?: du| de| des)? (?:foot|football|match|championnat)|\bfootball\b|classement|نتائج كرة القدم|نتائج الماتشات|الترتيب|كرة القدم/i, ()=>footballResults()],
   [/vid[ée]o|je veux vivre|فيديو|أريد أن أعيش/i, ()=>vivreOpen()],
-  [/\bsonar\b|d[ée]tecteur d'?obstacles?|سونار|كاشف العوائق/i, ()=>{ window.location.href = "https://farhoum3.kieda.online"; }],
+  [/\bsonar\b|trottoir|d[ée]tecteur d'?obstacles?|سونار|كاشف العوائق/i, ()=>goSonar(++numTok)],
+  [/\bmessagerie\b|\b(?:mes|les) messages\b|الرسائل|رسائل|المراسلة/i, ()=>{ window.location.href = "https://farhoum3.kieda.online"; }],
+  [/\balami\s*[.!]?\s*$|(?:^|\s)عالمي\s*[.!]?\s*$/i, ()=>{ window.location.href = "https://alami.kieda.online"; }],
   [/mode service|\bservices?\b(?: proches?)?\s*$|وضع الخدمة|وضع الخدمات|الخدمات/i, ()=>serviceMenu()],
   [/(?:voix|parle) plus (?:vite|rapide)|acc[ée]l[èe]re|صوت أسرع|اسرع|أسرع/i, ()=>brClick("fhFast")],
   [/(?:voix|parle) plus (?:lente|lentement|doucement)|ralentis|صوت أبطأ|ابطأ|أبطأ|بالشوية/i, ()=>brClick("fhSlow")],
@@ -8041,6 +8163,7 @@ window.RADIO_HTML = "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  
     var fin=false, began=false;
     function end(){ if(fin) return; fin=true; genie.classList.remove('talking'); done(); }
     if(!soundOn || !('speechSynthesis' in window)){ setTimeout(end,600); return; }
+    try{ if(typeof started!=='undefined' && started){ end(); return; } }catch(e){}
     var act=(navigator.userActivation && typeof navigator.userActivation.hasBeenActive==='boolean') ? navigator.userActivation.hasBeenActive : null;
     if(act===false && !anyTap){ needTap(text, done); return; }
     try{ speechSynthesis.cancel();
@@ -8169,6 +8292,7 @@ html.hc{--bg:#000;--fg:#fff;--accent:#ff0;--muted:#fff;--panel:#000}
 html.hc button{border:4px solid #fff}
 html.sr body{overflow:auto}
 html.sr .row{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+html.sr #out{max-height:34vh;overflow:auto}
 html.sr #go{min-height:32vh;font-size:1.6rem}
 </style>
 <script id="fh-a11y">
@@ -8267,8 +8391,15 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
     }catch(e){}
     return false;
   }
+  var micOff=g('fhMicOff','0')==='1';
+  function setMic(on){
+    micOff=!on; p('fhMicOff',on?'0':'1');
+    if(on){ micPausedForMusic=false; listening=!!SR&&micOK; } else stopListen();
+    refresh();
+    speak(on?(isFr()?'Micro allumé. Vous pouvez parler.':'الميكروفون يعمل. يمكنك الكلام.'):(isFr()?'Micro éteint. Utilisez les boutons.':'الميكروفون متوقف. استعمل الأزرار.'));
+  }
   startListen=function(){
-    if(!SR||rec||speaking)return;
+    if(!SR||rec||speaking||micOff)return;
     rec=new SR();
     rec.lang=(L==='ar')?'ar-TN':S().tts;
     rec.continuous=true; rec.interimResults=false; rec.maxAlternatives=3;
@@ -8312,19 +8443,20 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
   function setSR(on,auto){
     sr=on;p('fhSR',on?'1':'0'); if(!on&&!auto)p('fhSRoff','1'); if(on)p('fhSRoff','0');
     HTML.classList.toggle('sr',on);
-    var o=$('out'); if(o)o.setAttribute('aria-live',on?'off':'polite');
+    var o=$('out'); if(o)o.setAttribute('aria-live','off');
     refresh();
     if(!auto)speak(on?(isFr()?'Mode lecteur d\'écran activé. Utilisez les boutons.':'تم تفعيل وضع قارئ الشاشة. استخدم الأزرار.'):(isFr()?'Mode lecteur d\'écran désactivé.':'تم إيقاف وضع قارئ الشاشة.'));
   }
   var BTN=[
     {id:'fhHelp',fr:'Aide',ar:'مساعدة',fn:function(){speak(S().help);}},
-    {id:'fhMap',fr:'Carte',ar:'خريطة',fn:function(){qmapOpen();}},
+    {id:'fhMap',fr:'Carte à gros boutons',ar:'خريطة بأزرار كبيرة',fn:function(){qmapOpen();}},
     {id:'fhSvc',fr:'Mode service',ar:'وضع الخدمة',fn:function(){serviceMenu();}},
     {id:'fhFoot',fr:'Résultats football',ar:'نتائج كرة القدم',fn:function(){footballResults();}},
     {id:'fhVid',fr:'Vidéo Je veux vivre',ar:'فيديو أريد أن أعيش',fn:function(){vivreOpen();}},
     {id:'fhFast',fr:'Voix plus rapide',ar:'صوت أسرع',fn:function(){rateStep(.15);}},
     {id:'fhSlow',fr:'Voix plus lente',ar:'صوت أبطأ',fn:function(){rateStep(-.15);}},
     {id:'fhVoice',fr:'Changer de voix',ar:'تغيير الصوت',fn:cycleVoice},
+    {id:'fhMic',tog:function(){return !micOff;},fr:'Micro',ar:'الميكروفون',fn:function(){setMic(micOff);}},
     {id:'fhSR',tog:function(){return sr;},fr:'Mode lecteur d\'écran',ar:'وضع قارئ الشاشة',fn:function(){setSR(!sr);}},
     {id:'fhHC',tog:function(){return hc;},fr:'Contraste élevé',ar:'تباين عالٍ',fn:function(){setHC(!hc);}}
   ];
@@ -8379,14 +8511,14 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
   },true);
 
   /* ---- 7. Panneaux : focus + fond inerte ---- */
-  var BG=['title','go','out','numBar'];
+  var BG=['title','go','out','hOut','hRow'];
   function setBG(inert){
     BG.forEach(function(id){var e=document.getElementById(id);if(e)e.inert=inert;});
     if(row)row.inert=inert;
   }
   ['mapPanel','qmapPanel','vivrePanel'].forEach(function(id){
     var el=document.getElementById(id); if(!el)return; var prev=null;
-    if(id==='mapPanel'){el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');}
+    if(id==='mapPanel'){el.setAttribute('role','dialog');}
     new MutationObserver(function(){
       if(!el.hidden){prev=document.activeElement;setBG(true);var b=el.querySelector('button');if(b)setTimeout(function(){b.focus();},50);}
       else{setBG(false);if(prev&&prev.focus){try{prev.focus();}catch(x){}}prev=null;}
@@ -8419,6 +8551,7 @@ html.sr #go{min-height:32vh;font-size:1.6rem}
 <style>
 #fhDl{position:fixed;left:3vw;bottom:calc(env(safe-area-inset-bottom) + 11%);z-index:100000;white-space:nowrap;display:none;font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;font-size:clamp(12px,3.4vw,15px);color:#241400;padding:9px 12px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,#ffe566,#ffd700 60%,#d99a25);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.6),0 0 18px rgba(255,205,0,.35)}
 #fhDlIos{position:fixed;right:3vw;bottom:calc(env(safe-area-inset-bottom) + 11%);z-index:100000;white-space:nowrap;display:none;font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;font-size:clamp(12px,3.4vw,15px);color:#241400;padding:9px 12px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,#ffe566,#ffd700 60%,#d99a25);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.6),0 0 18px rgba(255,205,0,.35)}
+#lampSplash.live ~ #fhDl,#lampSplash.live ~ #fhDlIos{bottom:calc(env(safe-area-inset-bottom) + var(--nb) + 6px)}
 #fhDlMsg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 11% + 56px);z-index:100000;display:none;max-width:min(92vw,420px);text-align:center;background:#0d1a6eF2;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5}
 </style>
 <button id="fhDl" type="button" aria-label="Télécharger l'application Android">⬇ Télécharger Android</button>
@@ -8528,14 +8661,15 @@ html.sr #lampSplash{display:none!important}
       go.setAttribute('aria-label',lbl); go.lang=isFr()?'fr':'ar';
     }
     var row=document.querySelector('.row'); if(row){row.setAttribute('aria-label',t('Commandes','الأوامر'));row.lang=isFr()?'fr':'ar';}
+    [['hOut','Dernière réponse','آخر جواب'],['hRow','Commandes','الأوامر'],['hNav','Pages 1 à 8','الصفحات من 1 إلى 8']].forEach(function(h){var e=$id(h[0]); if(e){e.textContent=t(h[1],h[2]);e.lang=isFr()?'fr':'ar';}});
     setLbl('mapClose',t('Fermer la carte','إغلاق الخريطة'));
     setLbl('qmapClose',t('Fermer la carte Qitari','إغلاق خريطة قطاري'));
     setLbl('vivreClose',t('Fermer la vidéo','إغلاق الفيديو'));
     setLbl('mapSat',t('Vue satellite','عرض القمر الصناعي'));
     var ms=$id('mapSat'); if(ms){ try{ ms.setAttribute('aria-pressed', mapSat?'true':'false'); }catch(e){} }
-    var qp=$id('qmapPanel'); if(qp){qp.setAttribute('aria-modal','true');qp.setAttribute('aria-label',t('Carte Qitari','خريطة قطاري'));}
+    var qp=$id('qmapPanel'); if(qp){qp.setAttribute('aria-label',t('Carte Qitari','خريطة قطاري'));}
     var qf=qp&&qp.querySelector('iframe'); if(qf) qf.title=t('Carte Qitari : trains et utilisateurs','خريطة قطاري: القطارات والمستخدمون');
-    var vp=$id('vivrePanel'); if(vp) vp.setAttribute('aria-modal','true');
+    var vp=$id('vivrePanel'); 
     var vv=$id('vivreVid'); if(vv) vv.setAttribute('aria-label',t('Vidéo Je veux vivre, Hamdai BSG','فيديو أريد أن أعيش، حمداي'));
     var mb=$id('mapBox'); if(mb){mb.setAttribute('role','region');mb.setAttribute('aria-label',t('Carte des lieux autour de vous','خريطة الأماكن من حولك'));}
     document.querySelectorAll('#mapBox .leaflet-control-zoom-in').forEach(function(a){a.setAttribute('aria-label',t('Zoomer','تكبير'));a.title=t('Zoomer','تكبير');});
@@ -8546,7 +8680,7 @@ html.sr #lampSplash{display:none!important}
       var s=S();
       document.querySelectorAll('#numBar button').forEach(function(b){
         var n=+b.dataset.n, x=n+', '+s.pg[n-1];
-        if(n===2||n===6) x+=t(', ouvre une autre page','، يفتح صفحة أخرى');
+        if(n===6||n===7||n===8) x+=t(', ouvre une autre page','، يفتح صفحة أخرى');
         b.setAttribute('aria-label',x); b.lang=isFr()?'fr':'ar';
       });
     }catch(e){}
